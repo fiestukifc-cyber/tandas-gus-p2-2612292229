@@ -1,0 +1,10 @@
+{
+ "name": "tandas",
+ "private": true,
+ "type": "module",
+ "dependencies": {
+  "@remotion/renderer": "4.0.545",
+  "react": "19.3.1",
+  "react-dom": "19.3.1"
+ }
+}

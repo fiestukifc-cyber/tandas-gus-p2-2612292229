@@ -1,0 +1,35 @@
+name: render
+run-name: ${{ inputs.id }}
+on:
+  workflow_dispatch:
+    inputs:
+      id: { description: Identificador del render, required: true, type: string }
+      so: { description: Maquina, required: true, type: choice, options: [windows-latest, ubuntu-latest] }
+      tandas: { description: Lista JSON de tandas, required: true, type: string }
+permissions:
+  contents: read
+jobs:
+  tanda:
+    runs-on: ${{ inputs.so }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        n: ${{ fromJSON(inputs.tandas) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: for i in 1 2 3 4; do bash fuentes_linux.sh && exit 0; sleep 15; done; exit 1
+        if: runner.os == 'Linux'
+      - run: npm i --no-audit --no-fund --no-package-lock
+      - run: node render_tanda.mjs ${{ matrix.n }}
+        timeout-minutes: 55
+      - uses: actions/upload-artifact@v4
+        if: always() # si algo falla, lo ya dibujado se aprovecha
+        with:
+          name: tanda-${{ matrix.n }}
+          path: salida/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
